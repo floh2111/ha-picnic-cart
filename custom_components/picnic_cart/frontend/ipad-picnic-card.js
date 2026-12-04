@@ -337,7 +337,15 @@ class IpadPicnicCard extends HTMLElement {
       pic.loading = 'lazy';
       pic.alt = '';
       pic.referrerPolicy = 'no-referrer';
-      pic.src = `https://storefront-prod.nl.picnicinternational.com/static/images/${item.image_id}/small.png`;
+      // Deutschen Bildserver zuerst, für andere Länder der Reihe nach weiter.
+      const hosts = ['de', 'nl', 'fr'];
+      const next = () => {
+        const host = hosts.shift();
+        if (!host) return pic.replaceWith(el('div', 'noimg'));
+        pic.src = `https://storefront-prod.${host}.picnicinternational.com/static/images/${item.image_id}/small.png`;
+      };
+      pic.onerror = next;
+      next();
     }
     const info = el('div', 'info');
     info.append(el('div', 'name', item.name), el('div', 'sub', sub || ''));

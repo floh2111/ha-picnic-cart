@@ -5,6 +5,7 @@ Regeln nach der Amazon-Dokumentation "Host a Custom Skill as a Web Service".
 import base64
 import binascii
 import posixpath
+import warnings
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
@@ -69,7 +70,9 @@ def _download(url):
 
 
 def _trusted_roots():
-    with open(certifi.where(), "rb") as handle:
+    with open(certifi.where(), "rb") as handle, warnings.catch_warnings():
+        # certifi enthält ein altes Wurzelzertifikat, das cryptography bemängelt
+        warnings.filterwarnings("ignore", message=".*serial number.*")
         return x509.load_pem_x509_certificates(handle.read())
 
 

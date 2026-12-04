@@ -48,7 +48,14 @@ def matches(entry, term):
     if wanted in entry.get("keywords", []):
         return True
     name = _norm(entry.get("name"))
-    return all(_norm(word) in name for word in term.split())
+    return all(_contains(name, _norm(word)) for word in term.split())
+
+
+def _contains(name, word):
+    """Auch zusammengesetzt: "vanillequark" passt auf "Fruchtquark Vanille"."""
+    if word in name:
+        return True
+    return any(word[:cut] in name and word[cut:] in name for cut in range(4, len(word) - 3))
 
 
 def merge(results, favorites, term):
