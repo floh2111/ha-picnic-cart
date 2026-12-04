@@ -1,5 +1,7 @@
 """Alexa-Gespräch (reine Logik). Nichts wird ohne "Ja" geändert, nie bestellt."""
-from .favorites import matches, merge, parse_query
+import re
+
+from .favorites import NUMBERS, matches, merge, parse_query
 
 MAX_OFFERS = 5
 LEADING = {"den", "die", "das", "dem", "noch", "etwas", "mal", "bitte", "mir"}
@@ -150,6 +152,49 @@ def answer(yes, state, cart, favorites):
     return ask_remove(state) if state["queue"] else say("Okay, ich lasse alles im Korb.")
 
 
+def spoken_reply(text):
+    """"ja, drei mal" -> (True, 3), "nein danke" -> (False, None), sonst None."""
+    words = re.sub(r"[.,!?]", " ", (text or "").lower()).split()
+    if not words:
+        return None
+    first, rest = words[0], [w for w in words[1:] if w not in ("bitte", "gerne", "danke", "mal", "x", "stück")]
+    if first in ("nein", "nee"):
+        return None if rest else (False, None)
+    if first not in ("ja", "jawohl", "jo"):
+        return None
+    if not rest:
+        return True, None
+    if len(rest) != 1:
+        return None
+    number = re.sub(r"(?<=.)(mal|x)$", "", rest[0])
+    count = int(number) if number.isdigit() else NUMBERS.get(number)
+    return (True, count) if count and 1 <= count <= 20 else None
+
+
+def _as_answer(payload):
+    """Alexa hält "ja, drei mal" für einen Artikel; offene Frage damit beantworten."""
+    request = payload["request"]
+    intent = request.get("intent") or {}
+    session = payload.get("session") or {}
+    state = session.get("attributes") or {}
+    if intent.get("name") != "AddIntent" or not state.get("queue"):
+        return payload
+    reply = spoken_reply(((intent.get("slots") or {}).get("artikel") or {}).get("value"))
+    if reply is None:
+        return payload
+    yes, count = reply
+    if count:
+        if state.get("flow") == "add":
+            state = {**state, "count": count}
+        else:
+            item = state["queue"][0]["id"]
+            amounts = state["count_for"]
+            state = {**state, "count_for": {**amounts, item: min(count, amounts[item])}}
+    name = "AMAZON.YesIntent" if yes else "AMAZON.NoIntent"
+    return {**payload, "session": {**session, "attributes": state},
+            "request": {**request, "intent": {"name": name}}}
+
+
 def _speech(response):
     return response["response"]["outputSpeech"]["text"]
 
@@ -175,6 +220,7 @@ def ask_pending(pending, cart, favorites, before=""):
 
 def handle(payload, cart, favorites, pending=None):
     """cart: OnDemandCart, favorites: Dict {Produkt-ID: Eintrag}, pending: Alexa-Liste."""
+    payload = _as_answer(payload)
     if pending is None:
         return _handle(payload, cart, favorites)
     request = payload["request"]
