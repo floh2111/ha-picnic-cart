@@ -26,7 +26,7 @@ Am besten in ein Popup oder eine eigene Ansicht legen, dann wird nur beim Öffne
 
 ## Funktionen
 - Reiter "Warenkorb" und "Aktuelle/Letzte Lieferung" (nur lesend)
-- Suche mit Mengenerkennung ("zwei Vanillequark") und Mikrofonknopf (nicht in jedem Browser)
+- Suche mit Mengenerkennung ("zwei Vanillequark") und Mikrofonknopf: nutzt eine deutsche Assist-Pipeline mit Spracherkennung (z. B. die App "Whisper"), sonst die Spracherkennung des Browsers (nicht überall verfügbar)
 - Stammartikel per Stern, bei passender Suche oben
 
 ## Alexa (optional)

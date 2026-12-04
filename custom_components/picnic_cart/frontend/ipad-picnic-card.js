@@ -49,6 +49,7 @@ class IpadPicnicCard extends HTMLElement {
   set hass(hass) {
     const first = !this._hass;
     this._hass = hass;
+    if (first) this._findSpeechPipeline();
     if (first && this._visible) this._load(false);
   }
 
@@ -181,7 +182,121 @@ class IpadPicnicCard extends HTMLElement {
     this._msg.textContent = `${reason} Nutze das Mikrofon auf der Tastatur und tippe auf „Suchen“.`;
   }
 
+  async _findSpeechPipeline() {
+    // Assist-Pipeline mit Spracherkennung merken; die bevorzugte hat Vorrang.
+    try {
+      const res = await this._hass.callWS({type: 'assist_pipeline/pipeline/list'});
+      const usable = (res.pipelines || []).filter(p => p.stt_engine);
+      const pick = usable.find(p => p.id === res.preferred_pipeline && (p.language || '').startsWith('de'))
+        || usable.find(p => (p.language || '').startsWith('de'));
+      this._pipeline = pick ? pick.id : null;
+    } catch (err) { this._pipeline = null; }
+  }
+
+  async _record() {
+    // Aufnahme in der Karte, Erkennung durch Home Assistant (Assist, nur Sprache zu Text).
+    const Context = window.AudioContext || window.webkitAudioContext;
+    const session = this._session = {chunks: [], handler: null, heard: false, quiet: 0, length: 0, sent: false};
+    const active = () => this._session === session;
+    const fail = text => { if (active()) { this._stopListening(); this._keyboardHint(text); } };
+    this._mic.classList.add('rec');
+    this._msg.textContent = 'Mikrofon wird gestartet …';
+    try {
+      session.context = new Context();  // direkt beim Antippen, sonst bleibt iOS stumm
+      session.context.resume();
+      const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+      if (!active()) return stream.getTracks().forEach(t => t.stop());
+      session.stream = stream;
+      const connection = this._hass.connection;
+      const send = bytes => {
+        const frame = new Uint8Array(bytes.length + 1);
+        frame[0] = session.handler;
+        frame.set(bytes, 1);
+        connection.socket.send(frame);
+      };
+      session.finish = () => {
+        if (session.sent || session.handler === null) return;
+        session.sent = true;
+        send(new Uint8Array(0));
+        this._releaseAudio(session);
+        this._mic.classList.remove('rec');
+        this._msg.textContent = 'Erkenne …';
+        session.timer = setTimeout(() => fail('Keine Antwort von der Spracherkennung.'), 45000);
+      };
+      const source = session.context.createMediaStreamSource(stream);
+      const node = session.context.createScriptProcessor(4096, 1, 1);
+      session.nodes = [source, node];
+      node.onaudioprocess = e => {
+        if (!active() || session.sent) return;
+        const input = e.inputBuffer.getChannelData(0);
+        const pcm = new Int16Array(input.length);
+        let sum = 0;
+        for (let i = 0; i < input.length; i++) {
+          const v = Math.max(-1, Math.min(1, input[i]));
+          pcm[i] = v * 32767;
+          sum += v * v;
+        }
+        const seconds = input.length / session.context.sampleRate;
+        session.length += seconds;
+        if (Math.sqrt(sum / input.length) > 0.02) { session.heard = true; session.quiet = 0; }
+        else session.quiet += seconds;
+        session.chunks.push(new Uint8Array(pcm.buffer));
+        if (session.handler !== null) session.chunks.splice(0).forEach(send);
+        // Ende nach kurzer Sprechpause, spätestens nach 10 Sekunden.
+        if ((session.heard && session.quiet > 1.3) || (!session.heard && session.length > 6) || session.length > 10) session.finish();
+      };
+      source.connect(node);
+      node.connect(session.context.destination);
+      this._msg.textContent = 'Ich höre zu …';
+      const unsubscribe = await connection.subscribeMessage(event => {
+        if (!active()) return;
+        const data = event.data || {};
+        if (event.type === 'run-start') {
+          session.handler = data.runner_data.stt_binary_handler_id;
+          session.chunks.splice(0).forEach(send);
+        } else if (event.type === 'stt-vad-end') session.finish();
+        else if (event.type === 'stt-end') {
+          const text = ((data.stt_output || {}).text || '').trim().replace(/[.!?]+$/, '');
+          this._stopListening();
+          if (!text) { this._msg.textContent = 'Nichts verstanden, bitte nochmal.'; return; }
+          this._input.value = text;
+          this._msg.textContent = '';
+          this._search();
+        } else if (event.type === 'error') {
+          if (data.code === 'stt-no-text-recognized') {
+            this._stopListening();
+            this._msg.textContent = 'Nichts verstanden, bitte nochmal.';
+          } else fail(`Spracherkennung fehlgeschlagen (${data.code}).`);
+        }
+      }, {type: 'assist_pipeline/run', start_stage: 'stt', end_stage: 'stt', pipeline: this._pipeline,
+        input: {sample_rate: Math.round(session.context.sampleRate)}, timeout: 30}, {resubscribe: false});
+      session.unsubscribe = unsubscribe;
+      if (!active()) this._release(session);
+    } catch (err) {
+      fail(`Aufnahme nicht möglich (${(err && (err.name || err.code)) || 'unbekannt'}).`);
+    }
+  }
+
+  _releaseAudio(session) {
+    if (session.nodes) { session.nodes[1].onaudioprocess = null; session.nodes.forEach(n => n.disconnect()); session.nodes = null; }
+    if (session.stream) { session.stream.getTracks().forEach(t => t.stop()); session.stream = null; }
+    if (session.context) { session.context.close(); session.context = null; }
+  }
+
+  _release(session) {
+    clearTimeout(session.timer);
+    this._releaseAudio(session);
+    if (session.unsubscribe) {
+      const unsubscribe = session.unsubscribe;
+      session.unsubscribe = null;
+      Promise.resolve(unsubscribe()).catch(() => {});  // Lauf ist oft schon beendet
+    }
+  }
+
   _stopListening() {
+    const session = this._session;
+    this._session = null;
+    if (session) this._release(session);
     const rec = this._rec;
     this._rec = null;
     if (rec) rec.abort();
@@ -189,7 +304,19 @@ class IpadPicnicCard extends HTMLElement {
   }
 
   _listen() {
+    if (this._session) {
+      // Zweites Antippen: Aufnahme sofort auswerten, sonst abbrechen.
+      if (this._session.sent || !this._session.finish || this._session.handler === null) {
+        this._stopListening();
+        this._msg.textContent = '';
+        return;
+      }
+      return this._session.finish();
+    }
     if (this._rec) return this._stopListening();
+    const media = navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+    if (this._pipeline && media && this._hass.connection) return this._record();
+    this._findSpeechPipeline();  // falls inzwischen eingerichtet
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Recognition) return this._keyboardHint('Spracherkennung ist hier nicht verfügbar.');
     const rec = new Recognition();
