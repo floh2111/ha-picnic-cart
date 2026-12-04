@@ -1,0 +1,9 @@
+DOMAIN = "picnic_cart"
+CONF_TOKEN = "auth_token"
+CONF_DEVICE_ID = "device_id"
+CONF_COUNTRY = "country_code"
+
+# Bremsen (Sekunden)
+CACHE_SECONDS = 90        # normales Laden: so lange kommt der Korb aus dem Speicher
+FORCE_SECONDS = 10        # "Aktualisieren"-Knopf
+SEARCH_GAP_SECONDS = 2    # Mindestabstand zwischen Suchen

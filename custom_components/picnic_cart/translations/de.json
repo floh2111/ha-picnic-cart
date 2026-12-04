@@ -1,0 +1,123 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Bei Picnic anmelden",
+        "data": {
+          "username": "E-Mail",
+          "password": "Passwort",
+          "country_code": "Land"
+        }
+      },
+      "channel": {
+        "title": "Code anfordern",
+        "data": {
+          "channel": "Weg"
+        }
+      },
+      "code": {
+        "title": "Code eingeben",
+        "data": {
+          "code": "Code"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Anmeldung fehlgeschlagen",
+      "cannot_connect": "Keine Verbindung zu Picnic",
+      "invalid_code": "Code ungültig"
+    },
+    "abort": {
+      "reauth_successful": "Neu angemeldet",
+      "single_instance_allowed": "Bereits eingerichtet"
+    }
+  },
+  "services": {
+    "get_cart": {
+      "name": "Warenkorb abrufen",
+      "description": "Liest den Warenkorb, mit Bremse.",
+      "fields": {
+        "force": {
+          "name": "Neu laden",
+          "description": "Zwischenspeicher verkürzen."
+        }
+      }
+    },
+    "search": {
+      "name": "Produkt suchen",
+      "description": "Sucht Artikel.",
+      "fields": {
+        "query": {
+          "name": "Suchbegriff",
+          "description": "Suchbegriff"
+        }
+      }
+    },
+    "add_product": {
+      "name": "Artikel hinzufügen",
+      "description": "Legt einen Artikel in den Korb.",
+      "fields": {
+        "product_id": {
+          "name": "Produkt-ID",
+          "description": "Produkt-ID"
+        },
+        "count": {
+          "name": "Anzahl",
+          "description": "Anzahl"
+        }
+      }
+    },
+    "remove_product": {
+      "name": "Artikel entfernen",
+      "description": "Verringert die Menge.",
+      "fields": {
+        "product_id": {
+          "name": "Produkt-ID",
+          "description": "Produkt-ID"
+        },
+        "count": {
+          "name": "Anzahl",
+          "description": "Anzahl"
+        }
+      }
+    },
+    "set_favorite": {
+      "name": "Stammartikel setzen",
+      "description": "Merkt oder entfernt einen Stammartikel.",
+      "fields": {
+        "product_id": {
+          "name": "Produkt-ID",
+          "description": "Produkt-ID"
+        },
+        "favorite": {
+          "name": "Stammartikel",
+          "description": "Stammartikel"
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name"
+        },
+        "unit": {
+          "name": "Einheit",
+          "description": "Einheit"
+        },
+        "image_id": {
+          "name": "Bild-ID",
+          "description": "Bild-ID"
+        },
+        "keyword": {
+          "name": "Suchwort",
+          "description": "Suchwort"
+        }
+      }
+    },
+    "get_deliveries": {
+      "name": "Lieferung abrufen",
+      "description": "Laufende, sonst letzte Lieferung. Nur lesen."
+    },
+    "get_delivery_state": {
+      "name": "Lieferstatus abrufen",
+      "description": "Ist eine Lieferung offen?"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+get_deliveries:
+get_delivery_state:
+get_cart:
+  fields:
+    force:
+      selector:
+        boolean:
+search:
+  fields:
+    query:
+      required: true
+      selector:
+        text:
+add_product:
+  fields:
+    product_id:
+      required: true
+      selector:
+        text:
+    count:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 50
+remove_product:
+  fields:
+    product_id:
+      required: true
+      selector:
+        text:
+    count:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 50
+set_favorite:
+  fields:
+    product_id:
+      required: true
+      selector:
+        text:
+    favorite:
+      default: true
+      selector:
+        boolean:
+    name:
+      selector:
+        text:
+    unit:
+      selector:
+        text:
+    image_id:
+      selector:
+        text:
+    keyword:
+      selector:
+        text:

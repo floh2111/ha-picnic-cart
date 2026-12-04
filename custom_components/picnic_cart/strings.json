@@ -1,0 +1,123 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in to Picnic",
+        "data": {
+          "username": "Email",
+          "password": "Password",
+          "country_code": "Country"
+        }
+      },
+      "channel": {
+        "title": "Request code",
+        "data": {
+          "channel": "Channel"
+        }
+      },
+      "code": {
+        "title": "Enter code",
+        "data": {
+          "code": "Code"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid authentication",
+      "cannot_connect": "Cannot connect",
+      "invalid_code": "Invalid code"
+    },
+    "abort": {
+      "reauth_successful": "Re-authenticated",
+      "single_instance_allowed": "Already configured"
+    }
+  },
+  "services": {
+    "get_cart": {
+      "name": "Get cart",
+      "description": "Reads the cart, throttled.",
+      "fields": {
+        "force": {
+          "name": "Force",
+          "description": "Shorter cache."
+        }
+      }
+    },
+    "search": {
+      "name": "Search",
+      "description": "Searches products.",
+      "fields": {
+        "query": {
+          "name": "Query",
+          "description": "Query"
+        }
+      }
+    },
+    "add_product": {
+      "name": "Add product",
+      "description": "Adds to cart.",
+      "fields": {
+        "product_id": {
+          "name": "Produkt-ID",
+          "description": "Produkt-ID"
+        },
+        "count": {
+          "name": "Count",
+          "description": "Count"
+        }
+      }
+    },
+    "remove_product": {
+      "name": "Remove product",
+      "description": "Removes from cart.",
+      "fields": {
+        "product_id": {
+          "name": "Produkt-ID",
+          "description": "Produkt-ID"
+        },
+        "count": {
+          "name": "Count",
+          "description": "Count"
+        }
+      }
+    },
+    "set_favorite": {
+      "name": "Set favorite",
+      "description": "Adds or removes a favorite.",
+      "fields": {
+        "product_id": {
+          "name": "Produkt-ID",
+          "description": "Produkt-ID"
+        },
+        "favorite": {
+          "name": "Favorite",
+          "description": "Favorite"
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name"
+        },
+        "unit": {
+          "name": "Unit",
+          "description": "Unit"
+        },
+        "image_id": {
+          "name": "Image ID",
+          "description": "Image ID"
+        },
+        "keyword": {
+          "name": "Keyword",
+          "description": "Keyword"
+        }
+      }
+    },
+    "get_deliveries": {
+      "name": "Get delivery",
+      "description": "Current, else last delivery. Read only."
+    },
+    "get_delivery_state": {
+      "name": "Get delivery state",
+      "description": "Is a delivery open?"
+    }
+  }
+}
