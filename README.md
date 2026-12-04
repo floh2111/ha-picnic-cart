@@ -29,6 +29,9 @@ Am besten in ein Popup oder eine eigene Ansicht legen, dann wird nur beim Öffne
 - Suche mit Mengenerkennung ("zwei Vanillequark") und Mikrofonknopf (nicht in jedem Browser)
 - Stammartikel per Stern, bei passender Suche oben
 
+## Alexa (optional)
+Eigener Skill "Picknickkorb" mit Rückfrage bei Stammartikeln, siehe [alexa/ANLEITUNG.md](alexa/ANLEITUNG.md).
+
 ## Aktionen
 `picnic_cart.get_cart`, `search`, `add_product`, `remove_product`, `set_favorite`,
 `get_deliveries`, `get_delivery_state`

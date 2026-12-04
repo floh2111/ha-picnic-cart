@@ -2,12 +2,13 @@
 import voluptuous as vol
 
 from homeassistant import config_entries
+from homeassistant.core import callback
 from homeassistant.helpers.selector import (SelectSelector, SelectSelectorConfig,
                                             TextSelector, TextSelectorConfig,
                                             TextSelectorType)
 
 from .api import Picnic2FARequired, PicnicAuthError, PicnicClient, PicnicError
-from .const import CONF_COUNTRY, CONF_DEVICE_ID, CONF_TOKEN, DOMAIN
+from .const import CONF_COUNTRY, CONF_DEVICE_ID, CONF_SKILL_ID, CONF_TOKEN, DOMAIN
 
 USER_SCHEMA = vol.Schema({
     vol.Required("username"): TextSelector(TextSelectorConfig(type=TextSelectorType.EMAIL)),
@@ -19,6 +20,11 @@ USER_SCHEMA = vol.Schema({
 
 class PicnicCartFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        return PicnicOptionsFlow()
 
     def __init__(self):
         self._client = None
@@ -81,3 +87,20 @@ class PicnicCartFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if self.source == config_entries.SOURCE_REAUTH:
             return self.async_update_reload_and_abort(self._get_reauth_entry(), data=data)
         return self.async_create_entry(title="Picnic Warenkorb", data=data)
+
+
+class PicnicOptionsFlow(config_entries.OptionsFlow):
+    """Skill-ID für Alexa. Leer = Alexa-Zugang abgeschaltet."""
+
+    async def async_step_init(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            skill_id = user_input.get(CONF_SKILL_ID, "").strip()
+            if skill_id and not skill_id.startswith("amzn1.ask.skill."):
+                errors["base"] = "invalid_skill_id"
+            else:
+                return self.async_create_entry(data={CONF_SKILL_ID: skill_id})
+        schema = vol.Schema({vol.Optional(CONF_SKILL_ID): str})
+        return self.async_show_form(
+            step_id="init", errors=errors,
+            data_schema=self.add_suggested_values_to_schema(schema, self.config_entry.options))

@@ -119,5 +119,19 @@
       "name": "Lieferstatus abrufen",
       "description": "Ist eine Lieferung offen?"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Alexa-Skill",
+        "description": "Skill-ID aus der Alexa-Konsole. Leer lassen, um den Alexa-Zugang abzuschalten.",
+        "data": {
+          "alexa_skill_id": "Skill-ID"
+        }
+      }
+    },
+    "error": {
+      "invalid_skill_id": "Die Skill-ID beginnt mit amzn1.ask.skill."
+    }
   }
 }

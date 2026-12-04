@@ -2,6 +2,7 @@ DOMAIN = "picnic_cart"
 CONF_TOKEN = "auth_token"
 CONF_DEVICE_ID = "device_id"
 CONF_COUNTRY = "country_code"
+CONF_SKILL_ID = "alexa_skill_id"
 
 # Bremsen (Sekunden)
 CACHE_SECONDS = 90        # normales Laden: so lange kommt der Korb aus dem Speicher

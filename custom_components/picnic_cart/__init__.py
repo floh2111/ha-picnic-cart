@@ -14,10 +14,12 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
 
+from .alexa_dialog import handle as alexa_handle, say
+from .alexa_view import PicnicAlexaView
 from .api import OnDemandCart, PicnicAuthError, PicnicClient, PicnicError
 from .favorites import merge, parse_query, set_favorite
-from .const import (CACHE_SECONDS, CONF_COUNTRY, CONF_DEVICE_ID, CONF_TOKEN, DOMAIN,
-                    FORCE_SECONDS, SEARCH_GAP_SECONDS)
+from .const import (CACHE_SECONDS, CONF_COUNTRY, CONF_DEVICE_ID, CONF_SKILL_ID, CONF_TOKEN,
+                    DOMAIN, FORCE_SECONDS, SEARCH_GAP_SECONDS)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -46,6 +48,7 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
     await hass.http.async_register_static_paths([StaticPathConfig(CARD_URL, str(path), False)])
     integration = await async_get_integration(hass, DOMAIN)
     add_extra_js_url(hass, f"{CARD_URL}?v={integration.version}")
+    hass.http.register_view(PicnicAlexaView(hass))
     return True
 
 
@@ -75,6 +78,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 if client.token and client.token != entry.data[CONF_TOKEN]:
                     hass.config_entries.async_update_entry(
                         entry, data={**entry.data, CONF_TOKEN: client.token})
+
+    async def alexa(payload):
+        try:
+            return await run(alexa_handle, payload, store, dict(favorites))
+        except HomeAssistantError as err:
+            return say(f"Das hat nicht geklappt. {err}")
+
+    hass.data[DOMAIN] = {"handle": alexa,
+                         "skill_id": lambda: entry.options.get(CONF_SKILL_ID)}
 
     async def get_cart(call: ServiceCall):
         return with_favorites(await run(store.get, call.data["force"]))
@@ -133,6 +145,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    hass.data.pop(DOMAIN, None)
     for name in SERVICES:
         hass.services.async_remove(DOMAIN, name)
     return True

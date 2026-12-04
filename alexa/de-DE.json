@@ -1,0 +1,528 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "picknickkorb",
+      "intents": [
+        {
+          "name": "AddIntent",
+          "samples": [
+            "{artikel}",
+            "packe {artikel}",
+            "pack {artikel}",
+            "packe {artikel} rein",
+            "pack {artikel} rein",
+            "lege {artikel} rein",
+            "leg {artikel} rein",
+            "füge {artikel} hinzu",
+            "setze {artikel} drauf",
+            "suche {artikel}",
+            "suche nach {artikel}",
+            "nach {artikel}",
+            "ich brauche {artikel}",
+            "{artikel} hinzufügen",
+            "noch {artikel}"
+          ],
+          "slots": [
+            {
+              "name": "artikel",
+              "type": "LEBENSMITTEL"
+            }
+          ]
+        },
+        {
+          "name": "RemoveIntent",
+          "samples": [
+            "entferne {artikel}",
+            "nimm {artikel} raus",
+            "nimm {artikel} wieder raus",
+            "lösche {artikel}",
+            "streiche {artikel}",
+            "{artikel} entfernen",
+            "{artikel} rausnehmen"
+          ],
+          "slots": [
+            {
+              "name": "artikel",
+              "type": "LEBENSMITTEL"
+            }
+          ]
+        },
+        {
+          "name": "CartIntent",
+          "samples": [
+            "was ist drin",
+            "was ist im korb",
+            "was liegt im korb",
+            "lies den korb vor",
+            "lies den warenkorb vor"
+          ]
+        },
+        {
+          "name": "AMAZON.YesIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NoIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        }
+      ],
+      "types": [
+        {
+          "name": "LEBENSMITTEL",
+          "values": [
+            {
+              "name": {
+                "value": "Vanillequark"
+              }
+            },
+            {
+              "name": {
+                "value": "Quark"
+              }
+            },
+            {
+              "name": {
+                "value": "Weihenstephan Vanillequark"
+              }
+            },
+            {
+              "name": {
+                "value": "Milch"
+              }
+            },
+            {
+              "name": {
+                "value": "Hafermilch"
+              }
+            },
+            {
+              "name": {
+                "value": "Butter"
+              }
+            },
+            {
+              "name": {
+                "value": "Margarine"
+              }
+            },
+            {
+              "name": {
+                "value": "Käse"
+              }
+            },
+            {
+              "name": {
+                "value": "Gouda"
+              }
+            },
+            {
+              "name": {
+                "value": "Mozzarella"
+              }
+            },
+            {
+              "name": {
+                "value": "Frischkäse"
+              }
+            },
+            {
+              "name": {
+                "value": "Joghurt"
+              }
+            },
+            {
+              "name": {
+                "value": "Naturjoghurt"
+              }
+            },
+            {
+              "name": {
+                "value": "Sahne"
+              }
+            },
+            {
+              "name": {
+                "value": "Schmand"
+              }
+            },
+            {
+              "name": {
+                "value": "Eier"
+              }
+            },
+            {
+              "name": {
+                "value": "Brot"
+              }
+            },
+            {
+              "name": {
+                "value": "Toast"
+              }
+            },
+            {
+              "name": {
+                "value": "Brötchen"
+              }
+            },
+            {
+              "name": {
+                "value": "Mehl"
+              }
+            },
+            {
+              "name": {
+                "value": "Zucker"
+              }
+            },
+            {
+              "name": {
+                "value": "Salz"
+              }
+            },
+            {
+              "name": {
+                "value": "Pfeffer"
+              }
+            },
+            {
+              "name": {
+                "value": "Nudeln"
+              }
+            },
+            {
+              "name": {
+                "value": "Spaghetti"
+              }
+            },
+            {
+              "name": {
+                "value": "Reis"
+              }
+            },
+            {
+              "name": {
+                "value": "Kartoffeln"
+              }
+            },
+            {
+              "name": {
+                "value": "Zwiebeln"
+              }
+            },
+            {
+              "name": {
+                "value": "Knoblauch"
+              }
+            },
+            {
+              "name": {
+                "value": "Tomaten"
+              }
+            },
+            {
+              "name": {
+                "value": "passierte Tomaten"
+              }
+            },
+            {
+              "name": {
+                "value": "Gurke"
+              }
+            },
+            {
+              "name": {
+                "value": "Paprika"
+              }
+            },
+            {
+              "name": {
+                "value": "Salat"
+              }
+            },
+            {
+              "name": {
+                "value": "Möhren"
+              }
+            },
+            {
+              "name": {
+                "value": "Brokkoli"
+              }
+            },
+            {
+              "name": {
+                "value": "Champignons"
+              }
+            },
+            {
+              "name": {
+                "value": "Äpfel"
+              }
+            },
+            {
+              "name": {
+                "value": "Bananen"
+              }
+            },
+            {
+              "name": {
+                "value": "Erdbeeren"
+              }
+            },
+            {
+              "name": {
+                "value": "Weintrauben"
+              }
+            },
+            {
+              "name": {
+                "value": "Zitronen"
+              }
+            },
+            {
+              "name": {
+                "value": "Orangen"
+              }
+            },
+            {
+              "name": {
+                "value": "Orangensaft"
+              }
+            },
+            {
+              "name": {
+                "value": "Apfelsaft"
+              }
+            },
+            {
+              "name": {
+                "value": "Mineralwasser"
+              }
+            },
+            {
+              "name": {
+                "value": "Cola"
+              }
+            },
+            {
+              "name": {
+                "value": "Kaffee"
+              }
+            },
+            {
+              "name": {
+                "value": "Kaffeebohnen"
+              }
+            },
+            {
+              "name": {
+                "value": "Tee"
+              }
+            },
+            {
+              "name": {
+                "value": "Kakao"
+              }
+            },
+            {
+              "name": {
+                "value": "Bier"
+              }
+            },
+            {
+              "name": {
+                "value": "Hackfleisch"
+              }
+            },
+            {
+              "name": {
+                "value": "Hähnchenbrust"
+              }
+            },
+            {
+              "name": {
+                "value": "Wurst"
+              }
+            },
+            {
+              "name": {
+                "value": "Salami"
+              }
+            },
+            {
+              "name": {
+                "value": "Schinken"
+              }
+            },
+            {
+              "name": {
+                "value": "Würstchen"
+              }
+            },
+            {
+              "name": {
+                "value": "Fischstäbchen"
+              }
+            },
+            {
+              "name": {
+                "value": "Pizza"
+              }
+            },
+            {
+              "name": {
+                "value": "Pommes"
+              }
+            },
+            {
+              "name": {
+                "value": "Eis"
+              }
+            },
+            {
+              "name": {
+                "value": "Schokolade"
+              }
+            },
+            {
+              "name": {
+                "value": "Chips"
+              }
+            },
+            {
+              "name": {
+                "value": "Kekse"
+              }
+            },
+            {
+              "name": {
+                "value": "Gummibärchen"
+              }
+            },
+            {
+              "name": {
+                "value": "Müsli"
+              }
+            },
+            {
+              "name": {
+                "value": "Haferflocken"
+              }
+            },
+            {
+              "name": {
+                "value": "Cornflakes"
+              }
+            },
+            {
+              "name": {
+                "value": "Marmelade"
+              }
+            },
+            {
+              "name": {
+                "value": "Honig"
+              }
+            },
+            {
+              "name": {
+                "value": "Nutella"
+              }
+            },
+            {
+              "name": {
+                "value": "Ketchup"
+              }
+            },
+            {
+              "name": {
+                "value": "Mayonnaise"
+              }
+            },
+            {
+              "name": {
+                "value": "Senf"
+              }
+            },
+            {
+              "name": {
+                "value": "Olivenöl"
+              }
+            },
+            {
+              "name": {
+                "value": "Sonnenblumenöl"
+              }
+            },
+            {
+              "name": {
+                "value": "Essig"
+              }
+            },
+            {
+              "name": {
+                "value": "Toilettenpapier"
+              }
+            },
+            {
+              "name": {
+                "value": "Küchenrolle"
+              }
+            },
+            {
+              "name": {
+                "value": "Spülmittel"
+              }
+            },
+            {
+              "name": {
+                "value": "Waschmittel"
+              }
+            },
+            {
+              "name": {
+                "value": "Zahnpasta"
+              }
+            },
+            {
+              "name": {
+                "value": "Shampoo"
+              }
+            },
+            {
+              "name": {
+                "value": "Müllbeutel"
+              }
+            },
+            {
+              "name": {
+                "value": "Katzenfutter"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

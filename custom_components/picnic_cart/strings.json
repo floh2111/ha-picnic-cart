@@ -119,5 +119,19 @@
       "name": "Get delivery state",
       "description": "Is a delivery open?"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Alexa skill",
+        "description": "Skill ID from the Alexa console. Leave empty to disable Alexa access.",
+        "data": {
+          "alexa_skill_id": "Skill ID"
+        }
+      }
+    },
+    "error": {
+      "invalid_skill_id": "The skill ID starts with amzn1.ask.skill."
+    }
   }
 }
