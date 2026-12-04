@@ -38,3 +38,9 @@ Eigener Skill "Picknickkorb" mit Rückfrage bei Stammartikeln, siehe [alexa/ANLE
 
 ## Herkunft
 Endpunkte nach [python-picnic-api2](https://github.com/codesalatdev/python-picnic-api) (Apache-2.0).
+
+## Alexa-Liste mit Rückfrage (ab 0.8.0)
+
+„Alexa, füge Äpfel zum Picknickkorb hinzu“: Home Assistant sieht den neuen Eintrag, startet den Skill auf dem angesprochenen Echo (sonst auf dem eingestellten), und Alexa fragt wie gewohnt nach. Erst nach „Ja“ kommt das Produkt in den Korb und der Eintrag wird gestrichen.
+
+Voraussetzungen: eigene Liste in der Alexa-App, Alexa Media Player, Skill-ID. Einrichten unter Geräte & Dienste → Picnic Warenkorb → Konfigurieren. Bestehende Einträge werden nicht nachgefragt; neue nur bis zu 5 Minuten lang.

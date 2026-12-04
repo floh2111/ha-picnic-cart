@@ -3,12 +3,14 @@ import voluptuous as vol
 
 from homeassistant import config_entries
 from homeassistant.core import callback
-from homeassistant.helpers.selector import (SelectSelector, SelectSelectorConfig,
+from homeassistant.helpers.selector import (EntitySelector, EntitySelectorConfig,
+                                            SelectSelector, SelectSelectorConfig,
                                             TextSelector, TextSelectorConfig,
                                             TextSelectorType)
 
 from .api import Picnic2FARequired, PicnicAuthError, PicnicClient, PicnicError
-from .const import CONF_COUNTRY, CONF_DEVICE_ID, CONF_SKILL_ID, CONF_TOKEN, DOMAIN
+from .const import (CONF_ALEXA_LIST, CONF_ALEXA_PLAYER, CONF_COUNTRY, CONF_DEVICE_ID,
+                    CONF_SKILL_ID, CONF_TOKEN, DOMAIN)
 
 USER_SCHEMA = vol.Schema({
     vol.Required("username"): TextSelector(TextSelectorConfig(type=TextSelectorType.EMAIL)),
@@ -89,8 +91,8 @@ class PicnicCartFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return self.async_create_entry(title="Picnic Warenkorb", data=data)
 
 
-class PicnicOptionsFlow(config_entries.OptionsFlow):
-    """Skill-ID für Alexa. Leer = Alexa-Zugang abgeschaltet."""
+class PicnicOptionsFlow(config_entries.OptionsFlowWithReload):
+    """Skill-ID für Alexa (leer = Zugang aus), optional Liste und Echo für Rückfragen."""
 
     async def async_step_init(self, user_input=None):
         errors = {}
@@ -99,8 +101,16 @@ class PicnicOptionsFlow(config_entries.OptionsFlow):
             if skill_id and not skill_id.startswith("amzn1.ask.skill."):
                 errors["base"] = "invalid_skill_id"
             else:
-                return self.async_create_entry(data={CONF_SKILL_ID: skill_id})
-        schema = vol.Schema({vol.Optional(CONF_SKILL_ID): str})
+                return self.async_create_entry(data={
+                    CONF_SKILL_ID: skill_id,
+                    **{k: user_input[k] for k in (CONF_ALEXA_LIST, CONF_ALEXA_PLAYER)
+                       if user_input.get(k)}})
+        schema = vol.Schema({
+            vol.Optional(CONF_SKILL_ID): str,
+            vol.Optional(CONF_ALEXA_LIST): EntitySelector(EntitySelectorConfig(domain="todo")),
+            vol.Optional(CONF_ALEXA_PLAYER): EntitySelector(
+                EntitySelectorConfig(domain="media_player")),
+        })
         return self.async_show_form(
             step_id="init", errors=errors,
             data_schema=self.add_suggested_values_to_schema(schema, self.config_entry.options))

@@ -1,6 +1,10 @@
 {
   "domain": "picnic_cart",
   "name": "Picnic Warenkorb (auf Abruf)",
+  "after_dependencies": [
+    "alexa_media",
+    "todo"
+  ],
   "codeowners": [
     "@floh2111"
   ],
@@ -15,5 +19,5 @@
   "issue_tracker": "https://github.com/floh2111/ha-picnic-cart/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.7.0"
+  "version": "0.8.0"
 }

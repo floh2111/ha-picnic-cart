@@ -15,10 +15,11 @@ from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
 
 from .alexa_dialog import handle as alexa_handle, say
+from .alexa_list import AlexaList
 from .alexa_view import PicnicAlexaView
 from .api import OnDemandCart, PicnicAuthError, PicnicClient, PicnicError
 from .favorites import merge, parse_query, set_favorite
-from .const import (CACHE_SECONDS, CONF_COUNTRY, CONF_DEVICE_ID, CONF_SKILL_ID, CONF_TOKEN,
+from .const import (CACHE_SECONDS, CONF_ALEXA_LIST, CONF_ALEXA_PLAYER, CONF_COUNTRY, CONF_DEVICE_ID, CONF_SKILL_ID, CONF_TOKEN,
                     DOMAIN, FORCE_SECONDS, SEARCH_GAP_SECONDS)
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -79,11 +80,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                     hass.config_entries.async_update_entry(
                         entry, data={**entry.data, CONF_TOKEN: client.token})
 
+    # Optional: neue Einträge einer Alexa-Liste, Alexa fragt dann selbst nach
+    options = entry.options
+    watcher = None
+    if all(options.get(k) for k in (CONF_ALEXA_LIST, CONF_ALEXA_PLAYER, CONF_SKILL_ID)):
+        watcher = AlexaList(hass, options[CONF_ALEXA_LIST], options[CONF_ALEXA_PLAYER],
+                            options[CONF_SKILL_ID])
+        await watcher.async_start(entry)
+
     async def alexa(payload):
         try:
-            return await run(alexa_handle, payload, store, dict(favorites))
+            return await run(alexa_handle, payload, store, dict(favorites),
+                             watcher.pending if watcher else None)
         except HomeAssistantError as err:
             return say(f"Das hat nicht geklappt. {err}")
+        finally:
+            if watcher and watcher.pending.finished:
+                hass.async_create_task(watcher.async_remove_finished())
 
     hass.data[DOMAIN] = {"handle": alexa,
                          "skill_id": lambda: entry.options.get(CONF_SKILL_ID)}

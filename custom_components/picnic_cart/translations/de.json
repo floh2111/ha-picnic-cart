@@ -126,7 +126,9 @@
         "title": "Alexa-Skill",
         "description": "Skill-ID aus der Alexa-Konsole. Leer lassen, um den Alexa-Zugang abzuschalten.",
         "data": {
-          "alexa_skill_id": "Skill-ID"
+          "alexa_skill_id": "Skill-ID",
+          "alexa_list": "Alexa-Liste (optional)",
+          "alexa_player": "Echo für Rückfragen (optional)"
         }
       }
     },

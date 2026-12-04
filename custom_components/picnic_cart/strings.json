@@ -126,7 +126,9 @@
         "title": "Alexa skill",
         "description": "Skill ID from the Alexa console. Leave empty to disable Alexa access.",
         "data": {
-          "alexa_skill_id": "Skill ID"
+          "alexa_skill_id": "Skill ID",
+          "alexa_list": "Alexa list (optional)",
+          "alexa_player": "Echo that asks back (optional)"
         }
       }
     },

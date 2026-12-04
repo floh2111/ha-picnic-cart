@@ -150,8 +150,62 @@ def answer(yes, state, cart, favorites):
     return ask_remove(state) if state["queue"] else say("Okay, ich lasse alles im Korb.")
 
 
-def handle(payload, cart, favorites):
-    """cart: OnDemandCart, favorites: Dict {Produkt-ID: Eintrag}."""
+def _speech(response):
+    return response["response"]["outputSpeech"]["text"]
+
+
+def ask_pending(pending, cart, favorites, before=""):
+    """Zum nächsten neuen Listeneintrag fragen. None, wenn nichts wartet."""
+    while True:
+        entry = pending.next()
+        if not entry:
+            return None
+        uid, text = entry
+        response = start_add(text, cart, favorites)
+        spoken = f"{before} {_speech(response)}".strip()
+        if response["response"]["shouldEndSession"]:   # nichts gefunden
+            pending.done(uid, False)
+            before = spoken
+            if not pending.next():
+                return say(spoken)
+            continue
+        state = {**response["sessionAttributes"], "uid": uid}
+        return say(spoken, True, state, "Ja oder nein?")
+
+
+def handle(payload, cart, favorites, pending=None):
+    """cart: OnDemandCart, favorites: Dict {Produkt-ID: Eintrag}, pending: Alexa-Liste."""
+    if pending is None:
+        return _handle(payload, cart, favorites)
+    request = payload["request"]
+    state = (payload.get("session") or {}).get("attributes") or {}
+    name = (request.get("intent") or {}).get("name")
+    if request["type"] == "LaunchRequest":
+        response = ask_pending(pending, cart, favorites)
+        if response is None:
+            response = _handle(payload, cart, favorites)
+    else:
+        response = _handle(payload, cart, favorites)
+        uid = state.get("uid")
+        if uid and name in ("AMAZON.YesIntent", "AMAZON.NoIntent"):
+            if response["response"]["shouldEndSession"]:
+                pending.done(uid, name == "AMAZON.YesIntent")
+                try:
+                    following = ask_pending(pending, cart, favorites, _speech(response))
+                except Exception:  # das Erledigte trotzdem bestätigen
+                    following = None
+                response = following or response
+            else:
+                response["sessionAttributes"]["uid"] = uid
+        elif uid and name in ("AMAZON.StopIntent", "AMAZON.CancelIntent"):
+            pending.waiting.clear()
+        elif uid and request["type"] == "SessionEndedRequest":
+            pending.done(uid, False)
+    pending.talking(not response["response"].get("shouldEndSession", True))
+    return response
+
+
+def _handle(payload, cart, favorites):
     request = payload["request"]
     state = (payload.get("session") or {}).get("attributes") or {}
     if request["type"] == "SessionEndedRequest":
